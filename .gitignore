@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+host.txt
+off.b64
+signals*
+*.log
+window.json
+window.tmp
+preview.png
+learn.png
+*.test.png
+.env
+.env.*
