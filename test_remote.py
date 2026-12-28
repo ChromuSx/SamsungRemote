@@ -318,3 +318,18 @@ class Tests(unittest.TestCase):
         device=Mock()
         self.assertTrue(repeat.send(device,DATA))
         device.send_data.assert_called_once_with(DATA)
+
+    def test_portable_data(self):
+        with TemporaryDirectory() as folder:
+            exe=r.Path(folder)/'SamsungRemote.exe'
+            with patch.object(r.sys,'frozen',True,create=True), patch.object(r.sys,'executable',str(exe)):
+                self.assertEqual(r.data_directory(),exe.parent.resolve())
+            path=exe.parent/'host.txt'
+            with patch.object(r.simpledialog,'askstring',side_effect=[None,'invalid','127.0.0.1']) as ask, patch.object(r.messagebox,'showwarning') as warn:
+                self.assertFalse(r.setup_host(None,path))
+                self.assertFalse(path.exists())
+                self.assertTrue(r.setup_host(None,path))
+                warn.assert_called_once()
+                self.assertEqual(path.read_text(),'127.0.0.1')
+                self.assertTrue(r.setup_host(None,path))
+                self.assertEqual(ask.call_count,3)

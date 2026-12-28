@@ -11,3 +11,8 @@ learn.png
 *.test.png
 .env
 .env.*
+build/
+dist/
+*.spec
+*.exe
+SHA256SUMS.txt

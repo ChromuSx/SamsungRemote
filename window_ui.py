@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 import sys
 import tkinter as tk
-from PIL import Image, ImageDraw, ImageTk
 from face import W, H
 
 TITLE = 'Samsung Remote'
@@ -59,14 +58,11 @@ def fit_to_monitor(root, position=None):
             user.SetWindowPos(hwnd,None,x,y,width,height,0x0014)
 
 
-def power_icon():
-    im = Image.new('RGBA', (128,128))
-    draw = ImageDraw.Draw(im)
-    draw.ellipse((2,2,125,125), '#e51b17')
-    draw.arc((25,28,102,105), 303, 597, fill='white', width=11)
-    draw.line((64,17,64,69),fill='white',width=11)
-    return [ImageTk.PhotoImage(im.resize((n,n),Image.Resampling.LANCZOS))
-            for n in (16,32,48,64)]
+def identify_app():
+    """Give the taskbar its own application group, including Python launches."""
+    if sys.platform == 'win32':
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
+            ctypes.c_wchar_p('ChromuSx.SamsungRemote'))
 
 
 class Window:
@@ -75,8 +71,7 @@ class Window:
         self.root = root = app.root
         self.compact = False
         self.restore_learning = False
-        self.icons = power_icon()
-        root.iconphoto(False,*self.icons)
+        root.iconbitmap(default=str(Path(__file__).with_name('SamsungRemote.ico')))
         root.title(TITLE)
         root.bind('<Map>',self.on_map,add='+')
         root.bind('<Control-b>',self.toggle,add='+')

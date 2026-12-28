@@ -1,3 +1,5 @@
+<img src="icon.png" alt="" width="90" align="right">
+
 # Samsung Remote BN59-01303A
 
 Telecomando per Windows con 44 tasti. Registra i segnali a infrarossi del telecomando fisico tramite un hub BroadLink e inviali dal PC. Puoi usare la vista completa o tenere sul desktop solo il telecomando.
@@ -7,7 +9,17 @@ Telecomando per Windows con 44 tasti. Registra i segnali a infrarossi del teleco
   <img src="compact.png" alt="Vista compatta" height="460">
 </p>
 
-## Installazione
+## Windows x64
+
+[Scarica SamsungRemote.exe](https://github.com/ChromuSx/SamsungRemote/releases/latest/download/SamsungRemote.exe) · [Release e checksum](https://github.com/ChromuSx/SamsungRemote/releases/latest)
+
+1. Salva il file in una cartella in cui puoi scrivere. Non serve installare Python.
+2. Avvia **SamsungRemote.exe** e inserisci l’indirizzo IPv4 del BroadLink. Il PC e l’hub devono potersi raggiungere sulla rete locale.
+3. Per aggiornare, chiudi l’app e sostituisci solo l’EXE. Per passare dalla versione Python puoi mettere l’EXE accanto a `remote.py`. Mantieni nella stessa cartella `signals.json`, `host.txt`, `window.json` e l’eventuale `off.b64`.
+
+L’eseguibile non è firmato digitalmente. Windows potrebbe mostrare un avviso. Il file SHA-256 nella release consente di controllare l’integrità del download.
+
+## Avvio dal codice sorgente
 
 Servono Windows, Python con Tkinter, un hub BroadLink compatibile con l’apprendimento IR e il telecomando fisico. Il PC deve poter raggiungere l’hub sulla rete locale. L’app è stata provata con Python 3.14 e BroadLink RM Mini. Il progetto è indipendente da Samsung e BroadLink.
 
@@ -16,7 +28,6 @@ Apri PowerShell nella cartella del progetto ed esegui questi comandi.
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Read-Host "Indirizzo IP del BroadLink" | Set-Content -Encoding ascii host.txt
 .\Avvia.cmd
 ```
 
@@ -50,3 +61,18 @@ In modalità Controllo, anche nella vista compatta, tieni premuto VOL +, VOL −
 - `sidebar.py` e `window_ui.py` gestiscono il pannello, la finestra e le preferenze.
 
 Esegui `.\.venv\Scripts\python.exe -m unittest -v` da una sessione Windows con desktop attivo. I test aprono finestre Tk e simulano il BroadLink senza inviare comandi alla TV.
+
+## Creazione dell’eseguibile
+
+Dopo aver creato `.venv` su Windows x64, esegui da PowerShell i comandi seguenti.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+.\build.cmd
+```
+
+PyInstaller crea `dist/SamsungRemote.exe`. L’icona Windows è già nel repository. Per rigenerarla esegui `.\.venv\Scripts\python.exe make_icon.py`.
+
+## Licenza
+
+Il codice del progetto è distribuito con [licenza MIT](LICENSE). I marchi dei rispettivi titolari e le licenze delle dipendenze restano separati.

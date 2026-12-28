@@ -1,18 +1,25 @@
 import base64
 import json
+import sys
+from ipaddress import IPv4Address
 import queue
 import threading
 import time
 import tkinter as tk
-from tkinter import messagebox
+from tkinter import messagebox, simpledialog
 from pathlib import Path
 import broadlink
 from sidebar import Sidebar
-from window_ui import Window
+from window_ui import Window, identify_app
 from face import Handset, POSITIONS, ROCKERS
 from broadlink.exceptions import StorageError, ReadError
 
-ROOT = Path(__file__).resolve().parent
+def data_directory():
+    # The temporary PyInstaller extraction directory only contains resources.
+    return Path(sys.executable if getattr(sys,'frozen',False) else __file__).resolve().parent
+
+
+ROOT = data_directory()
 DB = ROOT / 'signals.json'
 KEYS = list(POSITIONS)
 BG = '#101419'
@@ -241,11 +248,32 @@ class Remote:
         self.poll_id = self.root.after(100,self.poll)
 
 
+def setup_host(root,path):
+    if path.exists() and path.read_text().strip():
+        return True
+    while True:
+        host=simpledialog.askstring('Samsung Remote',
+            'Inserisci l’indirizzo IPv4 del BroadLink sulla rete locale.',parent=root)
+        if host is None:
+            return False
+        try:
+            address=IPv4Address(host.strip())
+        except ValueError:
+            messagebox.showwarning('Samsung Remote','Indirizzo IPv4 non valido.',parent=root)
+            continue
+        path.write_text(str(address),encoding='ascii')
+        return True
+
+
 if __name__ == '__main__':
+    identify_app()
     root = tk.Tk()
     try:
         app = Remote(root)
         app.window.remember(ROOT / "window.json")
+        if not setup_host(root,ROOT/'host.txt'):
+            root.destroy()
+            sys.exit(0)
     except Exception as error:
         messagebox.showerror('Samsung Remote',str(error))
         root.destroy()
